@@ -39,7 +39,11 @@ The Wii Street U Revival plugin and overlay are separate downloads.
 Wii Street U also needs Nintendo system RPL files from your own Wii U dump.
 The tested startup loaded snd_user.rpl, nsyskbd.rpl, swkbd.rpl, and
 erreula.rpl from Cemu's cafeLibs directory. These are not Aroma modules and
-are not included in this archive.
+are not included in this archive. The native keyboard and dialog RPLs
+also need these paths in Cemu's MLC folder:
+sys/title/0005001b/1004f000/content/00/swkbd/swkbd.pack
+sys/title/0005001b/10051000/content/00/erreula/erreula.pack
+Full setup guide: https://github.com/Clone-34242342/Cemu-Aroma/blob/python-debugging/docs/WII_STREET_U.md
 
 Each module is GPL-3.0 licensed. Upstream source repositories:
 """
