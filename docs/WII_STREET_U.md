@@ -7,4 +7,4 @@ Use your own Wii Street U title dump, a Cemu profile containing the system libra
 3. Extract the Aroma ZIP into the user data directory so its `sdcard/wiiu/environments/aroma/modules/*.wms` files land beside that `plugins` directory. Put the Revival `WiiStreetU-Direct.wps` in `plugins`.
 4. Prepare the Revival content using its release instructions and launch your own Wii Street U title. The plugin should appear in Cemu's log and mount `wsudata:/` before the map and panorama requests begin.
 
-The six bundled modules are the tested Aroma set. Other Aroma versions or plugins may behave differently. `--aroma-plugin /path/to/WiiStreetU-Direct.wps` remains available for direct debugging without the module set. Plugin and overlay files come from the separate Revival release, not from the emulator download.
+The seven bundled modules are the tested Aroma set. Other Aroma versions or plugins may behave differently. `--aroma-plugin /path/to/WiiStreetU-Direct.wps` remains available for direct debugging without the module set. Plugin and overlay files come from the separate Revival release, not from the emulator download.

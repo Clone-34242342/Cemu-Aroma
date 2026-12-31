@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the six tested, redistributable Aroma WUMS modules for Cemu's SD card."""
+"""Package the seven tested, redistributable Aroma WUMS modules for Cemu's SD card."""
 import argparse
 import hashlib
 import zipfile
@@ -9,6 +9,7 @@ MODULES = {
     "AromaBaseModule.wms": "AromaBaseModule",
     "ButtonComboModule.wms": "ButtonComboModule",
     "FunctionPatcherModule.wms": "FunctionPatcherModule",
+    "KernelModule.wms": "KernelModule",
     "MemoryMappingModule.wms": "MemoryMappingModule",
     "NotificationModule.wms": "NotificationModule",
     "PluginBackend.wms": "WiiUPluginLoaderBackend",
@@ -31,7 +32,7 @@ sdcard/wiiu/environments/aroma/modules/. In Cemu, enable Aroma plugins under
 Options > General settings > General. Put WPS plugin files in the neighboring
 sdcard/wiiu/environments/aroma/plugins/ directory.
 
-These are the six modules tested with this emulator fork. They do not include
+These are the seven modules tested with this emulator fork. They do not include
 Wii Street U, its Revival plugin, console system files, or other games.
 The Wii Street U Revival plugin and overlay are separate downloads.
 
