@@ -36,6 +36,11 @@ These are the seven modules tested with this emulator fork. They do not include
 Wii Street U, its Revival plugin, console system files, or other games.
 The Wii Street U Revival plugin and overlay are separate downloads.
 
+Wii Street U also needs Nintendo system RPL files from your own Wii U dump.
+The tested startup loaded snd_user.rpl, nsyskbd.rpl, swkbd.rpl, and
+erreula.rpl from Cemu's cafeLibs directory. These are not Aroma modules and
+are not included in this archive.
+
 Each module is GPL-3.0 licensed. Upstream source repositories:
 """
 for name, repo in MODULES.items():
