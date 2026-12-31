@@ -364,10 +364,11 @@ void LoadStorage(const WupsImage& image, const fs::path& path, StorageBooleans& 
 			document.ParseStream(stream);
 			if (!document.IsObject() || !document.HasMember("storageitems") || !document["storageitems"].IsObject())
 				return;
-			for (const auto& item : document["storageitems"].GetObject())
+			const auto& items = document["storageitems"];
+			for (auto item = items.MemberBegin(); item != items.MemberEnd(); ++item)
 			{
-				if (item.value.IsBool())
-					settings.emplace(item.name.GetString(), item.value.GetBool());
+				if (item->value.IsBool())
+					settings.emplace(item->name.GetString(), item->value.GetBool());
 			}
 			cemuLog_log(LogType::Force, "WUPS: Loaded {} boolean settings for {}", settings.size(), id);
 			return;
