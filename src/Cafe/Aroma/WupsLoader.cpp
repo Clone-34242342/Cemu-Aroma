@@ -1093,10 +1093,10 @@ bool EndPluginForGuestExit()
 		ModuleHookType::FiniSockets, ModuleHookType::FiniDevoptab,
 		ModuleHookType::FiniStdcpp, ModuleHookType::FiniNewlib, ModuleHookType::FiniMalloc,
 	};
-	for (const auto& module : s_moduleHooks | std::views::reverse)
+	for (auto it = s_moduleHooks.rbegin(); it != s_moduleHooks.rend(); ++it)
 	{
 		for (const auto type : moduleFiniOrder)
-			CallModuleHook(module, type);
+			CallModuleHook(*it, type);
 	}
 	{
 		std::lock_guard lock(s_lifecycleMutex);
