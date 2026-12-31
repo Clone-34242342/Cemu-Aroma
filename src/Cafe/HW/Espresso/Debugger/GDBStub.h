@@ -17,7 +17,7 @@ public:
 		return m_client_connected;
 	}
 
-	void HandleEntryStop(uint32 entryAddress);
+	void SetTitleEntryPoint(uint32 entryAddress, std::optional<uint32> stopAddress);
 	void HandleTrapInstruction(PPCInterpreter_t* hCPU);
 	void HandleAccessException(uint64 dr6);
 

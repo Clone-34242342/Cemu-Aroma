@@ -1,0 +1,42 @@
+name: Cemu Aroma Windows package
+on:
+  workflow_dispatch:
+  push:
+    branches: [python-debugging]
+    paths:
+      - '.github/workflows/aroma-windows.yml'
+      - 'src/**'
+      - 'dependencies/**'
+      - 'CMakeLists.txt'
+      - 'vcpkg.json'
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: '3.29.0'
+      - name: Bootstrap vcpkg
+        run: .\dependencies\vcpkg\bootstrap-vcpkg.bat
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DVCPKG_BINARY_SOURCES=clear -DCMAKE_EXE_LINKER_FLAGS_RELEASE="/INCREMENTAL:NO"
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+      - name: Package Windows app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package/Cemu-Aroma | Out-Null
+          Copy-Item bin/resources package/Cemu-Aroma/ -Recurse
+          Copy-Item bin/gameProfiles package/Cemu-Aroma/ -Recurse
+          Copy-Item bin/Cemu_release.exe package/Cemu-Aroma/Cemu.exe
+          Copy-Item README.md,README-AROMA.md,LICENSE.txt package/Cemu-Aroma/
+          Compress-Archive -Path package/Cemu-Aroma -DestinationPath Cemu-Aroma-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cemu-Aroma-windows-x64
+          path: Cemu-Aroma-windows-x64.zip

@@ -1157,9 +1157,10 @@ void GDBServer::HandleAccessException(uint64 dr6)
 	}
 }
 
-void GDBServer::HandleEntryStop(uint32 entryAddress)
+void GDBServer::SetTitleEntryPoint(uint32 entryAddress, std::optional<uint32> stopAddress)
 {
 	std::lock_guard breakpointLock(m_breakpointMutex);
-	this->m_patchedInstructions.try_emplace(entryAddress, entryAddress, BreakpointType::BP_SINGLE, false, "");
 	m_entry_point = entryAddress;
+	if (stopAddress)
+		m_patchedInstructions.try_emplace(*stopAddress, *stopAddress, BreakpointType::BP_SINGLE, false, "");
 }

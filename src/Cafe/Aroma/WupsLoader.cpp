@@ -10,6 +10,8 @@
 #include "Cafe/OS/libs/coreinit/coreinit_MEM_ExpHeap.h"
 #include "Common/StackAllocator.h"
 #include "Cafe/Filesystem/fsc.h"
+#include "Cafe/TitleList/TitleList.h"
+#include "config/ActiveSettings.h"
 
 #include <rapidjson/document.h>
 #include <rapidjson/istreamwrapper.h>
@@ -867,8 +869,11 @@ static void ApplyHleReplacements(const std::vector<WupsSection>& sections, const
 				const auto* b = section.data.data() + offset + index * 4;
 				return (uint32(b[0]) << 24) | (uint32(b[1]) << 16) | (uint32(b[2]) << 8) | uint32(b[3]);
 			};
-			// Named nn_act replacement for a foreground game.
-			if (word(0) != 1 || word(1) || word(2) || word(4) != 18 || word(8) != 16)
+			if (word(0) != 1 || word(1) || word(2))
+				continue;
+			const bool act = word(4) == 18 && word(8) == 16;
+			const bool scanSwap = word(4) == 7 && word(8) == 0xff;
+			if (!act && !scanSwap)
 				continue;
 			const auto name = word(3);
 			const auto target = word(6);
@@ -883,7 +888,10 @@ static void ApplyHleReplacements(const std::vector<WupsSection>& sections, const
 			const auto* symbol = MEMPTR<const char>(name).GetPtr();
 			if (!memchr(symbol, 0, data.size - (name - data.guestBase)))
 				throw std::runtime_error("Unterminated WUPS replacement name");
-			const auto entry = rpl_mapHLEImport(nullptr, "nn_act", symbol, false);
+			if (scanSwap && std::string_view(symbol) != "GX2SwapScanBuffers")
+				continue;
+			const char* library = scanSwap ? "gx2" : "nn_act";
+			const auto entry = rpl_mapHLEImport(nullptr, library, symbol, false);
 			if (!entry)
 				throw std::runtime_error("Missing WUPS replacement export");
 			const auto original = memory_readU32(entry);
@@ -902,7 +910,7 @@ static void ApplyHleReplacements(const std::vector<WupsSection>& sections, const
 			memory_writeU32(originalSlot, trampoline);
 			memory_writeU32(entry, 0x48000000 | (uint32(displacement) & 0x03fffffc));
 			PPCRecompiler_invalidateRange(entry, entry + 4);
-			cemuLog_log(LogType::Force, "WUPS: Replaced nn_act::{} at {:08x} with {:08x}", symbol, entry, target);
+			cemuLog_log(LogType::Force, "WUPS: Replaced {}::{} at {:08x} with {:08x}", library, symbol, entry, target);
 		}
 	}
 }
@@ -1171,6 +1179,7 @@ namespace
 std::mutex s_preparedRPXMutex;
 std::optional<std::vector<uint8>> s_preparedRPX;
 std::optional<uint64> s_preparedRPXTitle;
+std::optional<uint64> s_preparedBundleTitle;
 bool IsHomebrewWrapper(uint64 titleId)
 {
 	// Mocha substitutes H&S (or Daily Log) with the prepared homebrew image.
@@ -1208,7 +1217,18 @@ bool PrepareHomebrewRPX(std::string_view sdPath, uint32 offset, uint32 size)
 	if (read != size || memcmp(bytes.data(), magic, sizeof(magic)) ||
 		bytes[16] != 0xfe || bytes[17] != 1 || bytes[18] != 0 || bytes[19] != 20)
 		return false;
+	std::optional<uint64> bundleTitle;
+	if (relative.extension() == ".wuhb")
+	{
+		const auto bundlePath = ActiveSettings::GetUserDataPath("sdcard") / relative;
+		TitleInfo bundle(bundlePath);
+		if (!bundle.IsValid() || bundle.GetFormat() != TitleInfo::TitleDataFormat::WUHB)
+			return false;
+		CafeTitleList::AddTitleFromPath(bundlePath);
+		bundleTitle = bundle.GetAppTitleId();
+	}
 	std::lock_guard lock(s_preparedRPXMutex);
+	s_preparedBundleTitle = bundleTitle;
 	s_preparedRPX = std::move(bytes);
 	s_preparedRPXTitle.reset();
 	cemuLog_log(LogType::Force, "Aroma Mocha: Prepared SD RPX {} ({} bytes at offset {})", sdPath, size, offset);
@@ -1220,6 +1240,7 @@ void CancelPreparedHomebrewRPX()
 	std::lock_guard lock(s_preparedRPXMutex);
 	s_preparedRPX.reset();
 	s_preparedRPXTitle.reset();
+	s_preparedBundleTitle.reset();
 }
 
 bool HasPreparedHomebrewWrapper(uint64 titleId)
@@ -1228,14 +1249,22 @@ bool HasPreparedHomebrewWrapper(uint64 titleId)
 	return IsHomebrewWrapper(titleId) && s_preparedRPX.has_value();
 }
 
-bool ArmPreparedHomebrewRPX(uint64 wrapperTitleId, uint64 currentTitleId)
+std::optional<uint64> ArmPreparedHomebrewRPX(uint64 wrapperTitleId, uint64 currentTitleId)
 {
 	std::lock_guard lock(s_preparedRPXMutex);
 	if (!IsHomebrewWrapper(wrapperTitleId) || !s_preparedRPX)
-		return false;
+		return std::nullopt;
+	if (s_preparedBundleTitle)
+	{
+		const auto bundleTitle = *s_preparedBundleTitle;
+		s_preparedBundleTitle.reset();
+		s_preparedRPX.reset();
+		cemuLog_log(LogType::Force, "Aroma Mocha: Launching SD bundle {:016x} with its own content and saves", bundleTitle);
+		return bundleTitle;
+	}
 	s_preparedRPXTitle = currentTitleId;
 	cemuLog_log(LogType::Force, "Aroma Mocha: Homebrew wrapper reload retains title {:016x} content and saves", currentTitleId);
-	return true;
+	return currentTitleId;
 }
 
 std::optional<std::vector<uint8>> TakePreparedHomebrewRPX(uint64 titleId)

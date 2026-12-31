@@ -445,8 +445,12 @@ void cemu_initForGame()
 	// check for debugger entrypoint bp
     if (g_gdbstub)
     {
-        g_gdbstub->HandleEntryStop(LaunchSettings::PythonDebugStartPaused()
-            ? PPCInterpreter_makeCallableExportDepr(coreinit_start) : _entryPoint);
+        std::optional<uint32> stopAddress;
+        if (LaunchSettings::PythonDebugStartPaused())
+            stopAddress = PPCInterpreter_makeCallableExportDepr(coreinit_start);
+        else if (!LaunchSettings::PythonDebugEnabled())
+            stopAddress = _entryPoint;
+        g_gdbstub->SetTitleEntryPoint(_entryPoint, stopAddress);
         if (!g_gdbstub->Initialize())
         {
             cemuLog_log(LogType::Force, "[GDBStub] Could not start debugger listener; continuing without the entry breakpoint");

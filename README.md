@@ -24,18 +24,17 @@ The same plugin file used on a Wii U can run its PowerPC startup code in Cemu. F
 
 ## Quick start
 
-1. Clone this repository recursively (`git clone --recursive https://github.com/Littlemac123/Cemu-Aroma.git`) and follow the platform dependencies in the [build guide](BUILD.md). The verified configuration used Linux.
-2. Prepare your own dumped title and plugin files. For Wii Street U, follow the [Revival setup](https://github.com/Littlemac123/WiiStreetU-Revival) and place the prepared content in Cemu’s emulated SD card.
-3. Launch the title with SD Cafiine first and Revival second. Use the executable path produced by your build.
+1. Download the Windows or Linux release, or clone this repository recursively and follow the [build guide](BUILD.md).
+2. Prepare your own dumped title and Revival files. The [Wii Street U guide](docs/WII_STREET_U.md) explains the plugin and SD card layout.
+3. Enable Aroma plugins in Cemu settings, then launch the title. For direct plugin debugging, use:
 
 ```sh
 ./bin/Cemu_relwithdebinfo --forward-console-logging \
-  --aroma-plugin /path/to/sdcafiine.wps \
   --aroma-plugin /path/to/WiiStreetU-Direct.wps \
   -g /path/to/WiiULauncher.rpx
 ```
 
-Add `--python-debug` to attach the [Python debugger](README-PYTHON.md). That option stops at title entry until you resume or detach. For a first launch, check the log for SD Cafiine’s content merge, Revival’s `wsudata:/` mount, and a successful tile request.
+Add `--python-debug` to attach the [Python debugger](README-PYTHON.md). That option lets the debugger attach while the game runs. Add `--python-debug-start-paused` to stop before guest startup. For a first launch, check the log for the Revival plugin, its `wsudata:/` mount, and a successful map or panorama request.
 
 ## Plugin compatibility
 

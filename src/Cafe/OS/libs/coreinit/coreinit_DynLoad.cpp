@@ -108,6 +108,13 @@ namespace coreinit
 			RPLLoader_CallEntrypoints();
 			rplHandle = RPLLoader_GetHandleByModuleName(libName);
 		}
+		else if (!checkOnly && rplHandle != RPL_INVALID_HANDLE)
+		{
+			// Each successful acquire owns a reference, including an already loaded
+			// module. Otherwise a temporary caller can unload another caller's
+			// nn_save instance and unmount its live save storage on release.
+			RPLLoader_AddDependency(libName);
+		}
 		if (rplHandle == RPL_INVALID_HANDLE)
 			*moduleHandleOut = 0;
 		else

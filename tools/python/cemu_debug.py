@@ -251,7 +251,7 @@ class CemuDebug:
                 raise DebugError(f"Unsupported {kind} transfer")
             output += response[1:]
             if response[0] == "l":
-                return output.encode("latin1").decode("utf-8")
+                return output.encode("latin1").decode("utf-8", errors="replace")
             if len(response) == 1:
                 raise DebugError("Empty intermediate transfer")
 

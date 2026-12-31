@@ -7,9 +7,9 @@ Build Cemu using [BUILD.md](BUILD.md), then launch:
 ./bin/Cemu_debug --python-debug -g /path/to/game.rpx
 ```
 
-Use the executable name produced by your build. The game initially stops at its
-entry point. No PPC debugger window is opened. This option does not change
-accounts, saves, graphics packs, or online settings.
+Use the executable name produced by your build. The game starts normally and
+the debugger can attach while it runs. Use `--python-debug-start-paused` to
+stop before guest startup. No PPC debugger window is opened.
 
 Python 3.10+ can control Cemu through the loopback debugger, normally port 1337.
 No Python packages or embedded Python runtime are required:
@@ -108,8 +108,7 @@ Other operating systems have not been tested.
 Add `--python-debug-start-paused` to stop at the system startup entry before
 Aroma modules and plugins execute. This also enables the Python debugger. Attach
 with `CemuDebug`, inspect the initial state, and leave the context to resume.
-This is earlier than the title's ordinary entry breakpoint, which can be too late
-for plugin initialization failures. The listener remains available across title
+This lets you debug plugin initialization before the title begins. The listener remains available across title
 reloads, including the verified WiiLoad RPX-only handoff.
 
 The transfer helpers are `tools/python/aroma_ftp_smoke_test.py` (upload, retrieve,

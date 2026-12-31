@@ -707,6 +707,7 @@ namespace sysapp
 
 	void load()
 	{
+		cafeExportRegisterFunc(+[]() { cemuLog_log(LogType::Force, "Inkay requested SYSLaunchMenu"); }, "sysapp", "SYSLaunchMenu", LogType::Placeholder);
 		cafeExportRegister("sysapp", _SYSLaunchSettings, LogType::Placeholder);
 		cafeExportRegister("sysapp", SYSCheckTitleExists, LogType::Placeholder);
 		cafeExportRegisterFunc(SYSClearSysArgs, "sysapp", "SYSClearSysArgs", LogType::Placeholder);

@@ -59,7 +59,8 @@ endif()
 target_precompile_headers(CemuCommon PRIVATE precompiled.h)
 target_include_directories(CemuCommon PUBLIC "../")
 
-target_link_libraries(CemuCommon PRIVATE
+# precompiled.h includes GLM, so consumers need its include directory too.
+target_link_libraries(CemuCommon PUBLIC
 	glm::glm
 )
 

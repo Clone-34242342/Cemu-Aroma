@@ -234,7 +234,10 @@ std::optional<int> LaunchSettings::HandleCommandline(const std::vector<std::wstr
 		if (vm.count("enable-gdbstub"))
 			s_enable_gdbstub = vm["enable-gdbstub"].as<bool>();
 		if (vm.count("python-debug"))
-			s_enable_gdbstub = vm["python-debug"].as<bool>();
+		{
+			s_python_debug_enabled = vm["python-debug"].as<bool>();
+			s_enable_gdbstub = s_python_debug_enabled;
+		}
 
 		s_python_debug_start_paused = vm["python-debug-start-paused"].as<bool>();
 		if (s_python_debug_start_paused)

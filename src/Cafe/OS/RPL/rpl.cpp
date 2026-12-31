@@ -2464,8 +2464,8 @@ uint32 RPLLoader_FindModuleOrHLEExport(uint32 moduleHandle, bool isData, const c
 	}
 	else
 	{
-		// Optional Aroma API exports must report a miss to OSDynLoad_FindExport.
-		const bool strict = dependency->moduleName.starts_with("homebrew_");
+		// Optional Aroma and software keyboard exports must report a real miss.
+		const bool strict = dependency->moduleName.starts_with("homebrew_") || dependency->moduleName == "swkbd";
 		if (isData)
 		{
 			MPTR weakExportAddr = osLib_getPointer(dependency->moduleName.c_str(), exportName);

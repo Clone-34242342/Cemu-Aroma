@@ -10,6 +10,18 @@
 
 namespace coreinit
 {
+	// Diagnostic Aroma compatibility exports. The callback is only used by
+	// Inkay for exception reporting; Cemu handles guest exceptions itself.
+	uint32 OSSetExceptionCallbackEx(uint32 mode, uint32 type, uint32 callback)
+	{
+		cemuLog_log(LogType::Force, "Inkay requested OSSetExceptionCallbackEx mode={} type={} callback={:08x}", mode, type, callback);
+		return 0;
+	}
+
+	void OSForceFullRelaunch()
+	{
+		cemuLog_log(LogType::Force, "Inkay requested OSForceFullRelaunch");
+	}
 	sint32 ppc_vcprintf_pad(char* strOut, sint32 maxLength, sint32 padLength, char padChar)
 	{
 		padLength = std::min<sint32>(padLength, maxLength);
@@ -817,8 +829,8 @@ namespace coreinit
 
 	void ScheduleTitleLaunch(uint64 titleId)
 	{
-		if (Aroma::ArmPreparedHomebrewRPX(titleId, CafeSystem::GetForegroundTitleId()))
-			titleId = CafeSystem::GetForegroundTitleId();
+		if (const auto target = Aroma::ArmPreparedHomebrewRPX(titleId, CafeSystem::GetForegroundTitleId()))
+			titleId = *target;
 		s_scheduledTitle.store(titleId);
 		s_sendLaunchExitMessage.store(titleId != 0);
 	}
@@ -938,6 +950,8 @@ namespace coreinit
 
 		cafeExportRegister("coreinit", OSGetPFID, LogType::Placeholder);
 		cafeExportRegister("coreinit", OSGetUPID, LogType::Placeholder);
+		cafeExportRegister("coreinit", OSSetExceptionCallbackEx, LogType::Placeholder);
+		cafeExportRegister("coreinit", OSForceFullRelaunch, LogType::Placeholder);
 		cafeExportRegister("coreinit", OSGetTitleID, LogType::Placeholder);
 		cafeExportRegister("coreinit", OSGetOSID, LogType::Placeholder);
 		cafeExportRegister("coreinit", __OSGetProcessSDKVersion, LogType::Placeholder);

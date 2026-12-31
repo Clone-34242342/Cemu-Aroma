@@ -1390,6 +1390,14 @@ MPTR _allocString(char* str)
 	return strMPTR;
 }
 
+// WUT reads this pointer after DNS calls, including successful lookups.
+CafeStaticVar<uint32be> s_hostLookupError{s_nsysnetData};
+
+void nsysnetExport_get_h_errno(PPCInterpreter_t* hCPU)
+{
+    osLib_returnFromFunction(hCPU, s_hostLookupError.GetMPTR());
+}
+
 void nsysnetExport_gethostbyname(PPCInterpreter_t* hCPU)
 {
 	ppcDefineParamStr(name, 0);
@@ -1397,6 +1405,7 @@ void nsysnetExport_gethostbyname(PPCInterpreter_t* hCPU)
 	cemuLog_log(LogType::Socket, "gethostbyname(\"{}\")", name);
 
 	hostent* he = gethostbyname(name);
+	*s_hostLookupError.GetPtr() = he ? 0 : 1; // HOST_NOT_FOUND
 	if (he == NULL)
 	{
 		osLib_returnFromFunction(hCPU, MPTR_NULL);
@@ -2346,6 +2355,7 @@ namespace nsysnet
 			osLib_addFunction("nsysnet", "ntohs", nsysnetExport_ntohs);
 			osLib_addFunction("nsysnet", "ntohl", nsysnetExport_ntohl);
 			osLib_addFunction("nsysnet", "gethostbyname", nsysnetExport_gethostbyname);
+			osLib_addFunction("nsysnet", "get_h_errno", nsysnetExport_get_h_errno);
 			osLib_addFunction("nsysnet", "gethostbyaddr", nsysnetExport_gethostbyaddr);
 			osLib_addFunction("nsysnet", "getaddrinfo", nsysnetExport_getaddrinfo);
 			osLib_addFunction("nsysnet", "freeaddrinfo", nsysnetExport_freeaddrinfo);

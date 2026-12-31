@@ -36,6 +36,7 @@ public:
 	static std::unordered_map<fs::path, std::wstring>& CosMounts() { return s_cos_mounts; }
 
 	static bool PythonDebugStartPaused() { return s_python_debug_start_paused; }
+	static bool PythonDebugEnabled() { return s_python_debug_enabled; }
 	static bool GDBStubEnabled() { return s_enable_gdbstub; }
 	static bool OpenDebuggerEnabled() { return s_open_debugger; }
 	static bool NSightModeEnabled() { return s_nsight_mode; }
@@ -67,6 +68,7 @@ private:
 
 	inline static bool s_enable_gdbstub = false;
 	inline static bool s_python_debug_start_paused = false;
+	inline static bool s_python_debug_enabled = false;
 	inline static bool s_open_debugger = false;
 	inline static bool s_nsight_mode = false;
 
